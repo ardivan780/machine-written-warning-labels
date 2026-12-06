@@ -33,8 +33,17 @@ def main():
     data = load_line()
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "wb") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "wb") as f:
         f.write(data)
+    # Round-trip verification: re-read what was written and confirm it is
+    # byte-identical to the sealed input. A silent truncation or encoding
+    # slip would otherwise ship an entry that no longer matches line.txt.
+    with open(out_path, "rb") as f:
+        written = f.read()
+    if written != data:
+        print("verify: entry.txt does not match line.txt byte-for-byte", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
